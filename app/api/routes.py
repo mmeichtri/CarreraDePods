@@ -62,7 +62,9 @@ def get_pod_health(
     repository: RepositoryDep,
     pod: Annotated[
         str | None,
-        Query(min_length=1, max_length=100, description="Pod a consultar; por defecto, el de la última lectura recibida"),
+        Query(
+            min_length=1, max_length=100, description="Pod a consultar; por defecto, el de la última lectura recibida"
+        ),
     ] = None,
 ) -> PodHealthResponse:
     try:

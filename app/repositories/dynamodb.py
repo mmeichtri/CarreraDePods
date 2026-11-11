@@ -42,9 +42,7 @@ class DynamoReadingRepository:
         return [self._to_reading(pod, item) for item in response["Items"]]
 
     def latest_pod(self) -> str | None:
-        response = self._client.get_item(
-            TableName=self._table_name, Key=_META_KEY, ConsistentRead=True
-        )
+        response = self._client.get_item(TableName=self._table_name, Key=_META_KEY, ConsistentRead=True)
         item = response.get("Item")
         return item["pod"]["S"] if item else None
 

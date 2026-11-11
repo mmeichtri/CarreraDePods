@@ -3,15 +3,17 @@
 ## 1. 4000 RPM
 
 Para soportar 4000 RPM se mantiene la arquitectura actual: API Gateway recibe los requests, una
-Lambda con FastAPI los procesa y DynamoDB guarda las lecturas. Las tres piezas escalan solas según
-la demanda, sin servidores que dimensionar. 4000 RPM son unos 67 requests por segundo, un volumen
-que Lambda maneja sin problema. DynamoDB, en modo on-demand, absorbe ese volumen sin tener que configurar capacidad. Además, API
-Gateway limita el tráfico a 100 requests por segundo, deja margen para los picos y frena abusos que podrían disparar los costos.
+Lambda con FastAPI los procesa y DynamoDB guarda las lecturas. Las tres escalan solas según la
+demanda. 4000 RPM son unos 67 requests por segundo: si hacen falta, Lambda levanta más instancias en
+paralelo, y DynamoDB tampoco necesita que se le configure capacidad, porque se paga por cada lectura
+y escritura. Además, API Gateway tiene un límite de 100 requests por segundo, que deja margen para
+los picos y corta abusos que podrían subir los costos.
 
 Si el tráfico creciera mucho y de forma sostenida, y Lambda dejara de ser conveniente, por costo o
 por la demora de levantar instancias nuevas, la API se pasaría a contenedores en ECS Fargate detrás
 de un Load Balancer, con mínimo 2 réplicas en zonas distintas y autoscaling según los requests que
-recibe cada una.
+recibe cada una. Como la API ya se despliega como imagen Docker, ese cambio usa la misma imagen,
+sin tocar el código.
 
 ## 2. Protección ante ataques
 
@@ -26,7 +28,7 @@ registradas: eso lo resuelve la aplicación con la API key de cada antena. WAF s
 a la HTTP API que se usa hoy, así que se cambia de tipo de API; el código no cambia. Además, cada
 antena pasa a tener su propia API key en lugar de compartir una sola: si se filtra una, se da de
 baja solo esa antena, y se puede saber qué antena envió cada lectura. Las claves se guardan
-hasheadas en el registro de antenas (punto 3).
+hasheadas en el registro de antenas.
 
 ## 3. Escalabilidad de antenas
 
@@ -119,6 +121,12 @@ Los umbrales son iniciales: se ajustan con los datos reales de las primeras sema
 
 `docs/arquitectura.png`
 
+### Clases
+
+![Diagrama de clases](clases.png)
+
+`docs/clases.png`
+
 ## Lineamientos para el equipo
 
 Reglas que todo cambio tiene que cumplir. El code review las usa para revisar cada cambio.
@@ -126,7 +134,7 @@ Reglas que todo cambio tiene que cumplir. El code review las usa para revisar ca
 ### Generales
 
 - CI en cada push: tests, Ruff, mypy. Si algo falla, no se mergea.
-- Code review todo cambio entra por Pull Request revisado por otra persona.
+- Code review: todo cambio entra por Pull Request revisado por otra persona.
 - Definición de terminado: el cambio tiene tests, logs con el formato acordado y, si suma
   algo crítico, su indicador en Grafana.
 
@@ -151,7 +159,7 @@ Reglas que todo cambio tiene que cumplir. El code review las usa para revisar ca
 ### 4. Entrega a los jurados
 
 - Todo POST a un jurado tiene timeout (por ejemplo 5 s).
-- Circuit breaker por jurado: tras 3 fallas seguidas se deja de llamarlo y se reintena mas tarde 
+- Circuit breaker por jurado: tras 3 fallas seguidas se deja de llamarlo y se reintenta más tarde 
 con un solo POST; si responde, se reanuda el envío.
 - Cada mensaje lleva un id único, para que el jurado descarte duplicados (idempotencia).
 - Un mensaje de la DLQ nunca se borra: se revisa y se reenvía a mano.

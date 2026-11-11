@@ -16,7 +16,7 @@ def _clean_metric(value: str) -> str:
     return cleaned
 
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] 
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Metric = Annotated[str, StringConstraints(max_length=MAX_METRIC_LENGTH), AfterValidator(_clean_metric)]
 
 
@@ -36,7 +36,6 @@ class AntennaReadingIn(BaseModel):
 
 
 class PodHealthRequest(BaseModel):
-
     antenas: list[AntennaReadingIn] = Field(min_length=1)
 
     model_config = ConfigDict(
@@ -44,12 +43,24 @@ class PodHealthRequest(BaseModel):
             "examples": [
                 {
                     "antenas": [
-                        {"name": "antena0", "pod": "Anakin Skywalker", "distance": 485.6956,
-                         "metrics": ["590C", "1MWh", "110C", ""]},
-                        {"name": "antena1", "pod": "Anakin Skywalker", "distance": 266.0832,
-                         "metrics": ["590C", "", "110C", "60%"]},
-                        {"name": "antena2", "pod": "Anakin Skywalker", "distance": 600.5,
-                         "metrics": ["1MWh", "", "60%", ""]},
+                        {
+                            "name": "antena0",
+                            "pod": "Anakin Skywalker",
+                            "distance": 485.6956,
+                            "metrics": ["590C", "1MWh", "110C", ""],
+                        },
+                        {
+                            "name": "antena1",
+                            "pod": "Anakin Skywalker",
+                            "distance": 266.0832,
+                            "metrics": ["590C", "", "110C", "60%"],
+                        },
+                        {
+                            "name": "antena2",
+                            "pod": "Anakin Skywalker",
+                            "distance": 600.5,
+                            "metrics": ["1MWh", "", "60%", ""],
+                        },
                     ]
                 }
             ]
@@ -66,7 +77,6 @@ class PositionOut(BaseModel):
 
 
 class PodHealthResponse(BaseModel):
-
     pod: str
     position: PositionOut
     metrics: str
@@ -90,9 +100,7 @@ class SplitReadingIn(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            "examples": [
-                {"pod": "Anakin Skywalker", "distance": 485.6956, "message": ["590C", "1MWh", "110C", ""]}
-            ]
+            "examples": [{"pod": "Anakin Skywalker", "distance": 485.6956, "message": ["590C", "1MWh", "110C", ""]}]
         }
     )
 

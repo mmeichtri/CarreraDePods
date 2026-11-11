@@ -115,7 +115,8 @@ tests/
 Dockerfile
 docs/
 ├── nivel-4.md            # diseño de la Fase 2
-└── arquitectura.png      # diagrama de arquitectura
+├── arquitectura.png      # diagrama de arquitectura
+└── clases.png            # diagrama de clases
 ```
 
 Las dependencias van en un solo sentido: `api → services → repositories / models`. Los servicios no

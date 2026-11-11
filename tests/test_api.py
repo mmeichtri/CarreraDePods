@@ -33,6 +33,7 @@ def post_all(client, bodies=BODIES):
 
 # --- Nivel 2: POST /podhealth/ -----------------------------------------------
 
+
 def test_podhealth_returns_position_and_metrics(client):
     response = client.post("/podhealth/", json=PAYLOAD)
 
@@ -80,6 +81,7 @@ def test_malformed_payload_returns_422(client, payload):
 
 
 # --- Nivel 3: /podhealth_split/ ----------------------------------------------
+
 
 def test_split_post_stores_reading_with_normalized_antenna(client):
     response = client.post("/podhealth_split/Antena0", json=BODIES["antena0"])
@@ -129,6 +131,7 @@ def test_split_unknown_antenna_returns_400(client):
 
 
 # --- Autenticación (X-API-Key) -------------------------------------------------
+
 
 @pytest.mark.parametrize("headers", [{}, {"X-API-Key": "clave-incorrecta"}], ids=["sin clave", "clave incorrecta"])
 @pytest.mark.parametrize(

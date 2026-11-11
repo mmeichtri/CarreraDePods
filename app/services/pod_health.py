@@ -43,7 +43,6 @@ def resolve(repository: ReadingRepository, pod: str | None = None) -> PodHealthR
     return analyze(readings)
 
 
-
 def _antenna_names() -> list[str]:
     return [_normalize_name(name) for name in get_settings().antennas]
 
