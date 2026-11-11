@@ -1,0 +1,5 @@
+-r requirements.txt
+fastapi[standard]
+pytest
+boto3
+moto[dynamodb]
