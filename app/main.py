@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from mangum import Mangum
 
 from app.api.routes import router
 
@@ -12,5 +11,3 @@ app.include_router(router)
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
-
-handler = Mangum(app, lifespan="off")

@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Carrera de Pods - API de posición y métricas de pods (FastAPI en AWS Lambda)
+Description: Carrera de Pods - API de posición y métricas de pods (FastAPI en AWS Lambda con imagen Docker)
 
 Parameters:
   ApiKey:
@@ -24,9 +24,7 @@ Resources:
   PodHealthFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: .
-      Handler: app.main.handler
-      Runtime: python3.13
+      PackageType: Image
       Architectures: [x86_64]
       Environment:
         Variables:
@@ -46,6 +44,10 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref PodHealthApi
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: latest
 
   ReadingsTable:
     Type: AWS::DynamoDB::Table

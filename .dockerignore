@@ -1,0 +1,13 @@
+.env
+.git
+.venv
+.vscode
+.aws-sam
+.pytest_cache
+**/__pycache__
+**/*.pyc
+tests
+docs
+samconfig.toml
+deploy.sh
+README.md

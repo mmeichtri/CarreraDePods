@@ -8,7 +8,7 @@ Está desplegada en **https://rt9b5puvkg.execute-api.us-east-2.amazonaws.com**. 
 
 ## Requisitos
 
-- Python 3.13
+- Python 3.13, o Docker
 
 ## Instalación local
 
@@ -23,10 +23,19 @@ uvicorn app.main:app --reload      # http://localhost:8000
 
 En local las lecturas del Nivel 3 se guardan en memoria, así que no hace falta AWS ni una base de datos.
 
+## Con Docker
+
+```bash
+docker build -t carrera-de-pods .
+docker run -p 8080:8080 -e PODS_API_KEY=<clave de al menos 16 caracteres> carrera-de-pods   # http://localhost:8080
+```
+
 ## AWS
 
-La infraestructura está definida en `template.yaml` (AWS SAM): una Lambda con la app, una API de API
-Gateway con límite de requests por segundo y una tabla de DynamoDB para las lecturas del Nivel 3.
+La infraestructura está definida en `template.yaml` (AWS SAM): una Lambda que corre la misma imagen
+Docker, una API de API Gateway con límite de requests por segundo y una tabla de DynamoDB para las
+lecturas del Nivel 3. La imagen incluye AWS Lambda Web Adapter, que le pasa a la app los requests que
+recibe Lambda, así que corre igual en local y en AWS.
 
 ## Configuración
 
@@ -93,7 +102,7 @@ curl $URL/podhealth_split/ -H "X-API-Key: $API_KEY"
 
 ```
 app/
-├── main.py               # app de FastAPI y handler de Lambda
+├── main.py               # app de FastAPI
 ├── models.py             # modelos de datos y errores
 ├── core/config.py        # configuración
 ├── api/                  # endpoints, validación de datos y API key
@@ -103,6 +112,7 @@ app/
 │   └── pod_health.py     # Nivel 2 y Nivel 3
 └── repositories/         # lecturas del Nivel 3: en memoria (local y tests) o en DynamoDB
 tests/
+Dockerfile
 docs/
 ├── nivel-4.md            # diseño de la Fase 2
 └── arquitectura.png      # diagrama de arquitectura

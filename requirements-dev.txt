@@ -1,5 +1,4 @@
 -r requirements.txt
-fastapi[standard]
-pytest
-boto3
-moto[dynamodb]
+pytest==9.2.0
+httpx==0.28.1
+moto[dynamodb]==5.2.5
